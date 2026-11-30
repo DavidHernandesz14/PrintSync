@@ -1,7 +1,7 @@
 
 import sqlite3
 from pathlib import Path
-
+from contextlib import contextmanager
 
 # Location of the SQLite database
 DB_PATH = (
@@ -10,14 +10,20 @@ DB_PATH = (
 )
 
 
+@contextmanager
 def connect():
     connection = sqlite3.connect(
         DB_PATH,
         timeout=10
     )
 
-    connection.row_factory = sqlite3.Row
-    return connection
+    try:
+        connection.row_factory = sqlite3.Row
+
+        with connection:
+            yield connection
+    finally:
+        connection.close()
 
 
 def initialize_database():
